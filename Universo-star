@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Global Star Simulator</title>
+    <style>
+        :root { --bg: #000; --card: #121212; --accent: #ff007a; --text: #fff; }
+        body { background: var(--bg); color: var(--text); font-family: -apple-system, sans-serif; margin: 0; overflow: hidden; }
+        .app { max-width: 450px; margin: auto; height: 100vh; display: flex; flex-direction: column; border: 1px solid #222; }
+        
+        /* Header & Profile */
+        .header { padding: 15px; border-bottom: 1px solid #222; display: flex; justify-content: space-between; align-items: center; }
+        .user-pfp { width: 35px; height: 35px; border-radius: 50%; border: 1px solid var(--accent); background-size: cover; background-position: center; cursor: pointer; background-color: #222; }
+
+        /* Screens */
+        .screen { flex: 1; overflow-y: auto; display: none; padding-bottom: 80px; }
+        .active { display: block; }
+
+        /* Feed Masivo */
+        .post { margin-bottom: 20px; border-bottom: 1px solid #111; }
+        .post-header { padding: 10px; display: flex; align-items: center; gap: 10px; font-weight: bold; }
+        .post-img { width: 100%; aspect-ratio: 1/1; background: #1a1a1a; object-fit: cover; }
+        .post-info { padding: 10px; font-size: 0.9rem; }
+
+        /* Explorador de Idols */
+        .search-bar { padding: 10px; background: #111; border: none; width: 90%; margin: 10px 5%; border-radius: 10px; color: white; }
+        .idol-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; padding: 10px; }
+        .idol-card { text-align: center; font-size: 0.7rem; }
+        .idol-card img { width: 100%; aspect-ratio: 1/1; border-radius: 10px; object-fit: cover; border: 1px solid #333; }
+
+        /* Nav */
+        .nav { position: fixed; bottom: 0; width: 100%; max-width: 450px; height: 65px; background: #000; border-top: 1px solid #222; display: flex; justify-content: space-around; align-items: center; }
+        .nav-item { font-size: 1.5rem; cursor: pointer; opacity: 0.5; }
+        .active-nav { opacity: 1; color: var(--accent); }
+    </style>
+</head>
+<body>
+
+<div class="app">
+    <header class="header">
+        <div style="font-weight: bold; color: var(--accent);">WORLD SIMULATOR</div>
+        <label for="pfp-upload"><div id="my-pfp" class="user-pfp"></div></label>
+        <input type="file" id="pfp-upload" style="display:none" onchange="loadPfp(event)">
+    </header>
+
+    <div id="screen-feed" class="screen active">
+        <div id="global-feed"></div>
+    </div>
+
+    <div id="screen-explore" class="screen">
+        <input type="text" class="search-bar" placeholder="Buscar Idol, Actor o Famoso..." onchange="searchIdol(this.value)">
+        <div class="idol-grid" id="idol-results">
+            <p style="padding: 20px; color: #555;">Busca a alguien para empezar el rol...</p>
+        </div>
+    </div>
+
+    <div id="screen-chat" class="screen">
+        <h2 style="padding: 20px;">Mensajes Directos</h2>
+        <div id="chat-list" style="padding: 10px; color: #444; text-align: center;">No tienes conversaciones activas.</div>
+    </div>
+
+    <nav class="nav">
+        <div class="nav-item active-nav" onclick="nav(this, 'screen-feed')">🏠</div>
+        <div class="nav-item" onclick="nav(this, 'screen-explore')">🔍</div>
+        <div class="nav-item" onclick="nav(this, 'screen-chat')">💬</div>
+    </nav>
+</div>
+
+<script>
+    function loadPfp(e) { document.getElementById('my-pfp').style.backgroundImage = `url(${URL.createObjectURL(e.target.files[0])})`; }
+    
+    function nav(btn, id) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active-nav'));
+        document.getElementById(id).classList.add('active');
+        btn.classList.add('active-nav');
+    }
+
+    // GENERADOR DE FOTOS DE CUALQUIER FAMOSO
+    function createPost(name, concept) {
+        const feed = document.getElementById('global-feed');
+        const seed = Math.floor(Math.random() * 9999);
+        const imgUrl = `https://pollinations.ai/p/${encodeURIComponent(name + " " + concept + " celebrity instagram style, realistic high quality") }?width=1080&height=1080&seed=${seed}&model=flux`;
+        
+        const html = `
+            <div class="post">
+                <div class="post-header"><strong>${name}</strong></div>
+                <img src="${imgUrl}" class="post-img">
+                <div class="post-info">❤️ 1.2M likes<br><strong>${name}</strong> New memories. ✨</div>
+            </div>`;
+        feed.innerHTML = html + feed.innerHTML;
+    }
+
+    // BUSCADOR UNIVERSAL
+    function searchIdol(query) {
+        const results = document.getElementById('idol-results');
+        results.innerHTML = "";
+        // Simulamos que encuentra a la persona y le crea un perfil al momento
+        for(let i=0; i<6; i++) {
+            const seed = Math.floor(Math.random() * 1000);
+            results.innerHTML += `
+                <div class="idol-card" onclick="startChat('${query}')">
+                    <img src="https://pollinations.ai/p/${encodeURIComponent(query + " portrait")}?width=300&height=300&seed=${seed}">
+                    <p>${query} ${i+1}</p>
+                </div>`;
+        }
+    }
+
+    function startChat(name) {
+        const list = document.getElementById('chat-list');
+        if(list.innerText.includes("No tienes")) list.innerHTML = "";
+        list.innerHTML += `
+            <div style="display:flex; align-items:center; gap:15px; padding:15px; border-bottom:1px solid #222;">
+                <div style="width:50px; height:50px; border-radius:50%; background:#333;"></div>
+                <div><strong>${name}</strong><br><span style="color:var(--accent)">Escribiendo...</span></div>
+            </div>`;
+        nav(document.querySelectorAll('.nav-item')[2], 'screen-chat');
+    }
+
+    // Llenar feed inicial con gente aleatoria
+    const famosos = ["Jennie Kim", "Timothée Chalamet", "Hyunjin Stray Kids", "Zendaya", "Jungkook"];
+    famosos.forEach(f => setTimeout(() => createPost(f, "fashion photoshoot"), 1000));
+
+</script>
+</body>
+</html>
